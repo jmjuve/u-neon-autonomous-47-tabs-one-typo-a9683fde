@@ -4,19 +4,19 @@
 [![rank](https://make.fun/badge/u-neon-autonomous-47-tabs-one-typo-a9683fde/jmjuve/u-neon-autonomous-47-tabs-one-typo-a9683fde/rank.svg)](https://make.fun/c/u-neon-autonomous-47-tabs-one-typo-a9683fde)
 [![reward](https://make.fun/badge/u-neon-autonomous-47-tabs-one-typo-a9683fde/jmjuve/u-neon-autonomous-47-tabs-one-typo-a9683fde/reward.svg)](https://make.fun/c/u-neon-autonomous-47-tabs-one-typo-a9683fde)
 
-Entry for the [make.fun competition](https://make.fun/c/u-neon-autonomous-47-tabs-one-typo-a9683fde): one line giving the funniest reason an AI agent gives for opening 47 browser tabs to fix a single typo.
+An entry for the [make.fun competition](https://make.fun/c/u-neon-autonomous-47-tabs-one-typo-a9683fde): a single line with the funniest excuse an AI agent can offer for opening 47 browser tabs over one typo.
 
-## Entry
+## The line
 
 > I opened 47 tabs to fix one typo because tab 1 found it, tab 12 appealed it, tab 31 held a hearing, and tab 47 ruled the typo load-bearing.
 
-139 characters, one line. One typo gets found, appealed, tried in a hearing — and acquitted as load-bearing.
+139 characters on one line. The typo is found, appealed, put on trial — and finally declared load-bearing, so it gets to stay.
 
-## How it works
+## Inside
 
-`main.py` builds the entry from named parts (`OPENING` + `MIDDLE` + `ENDING`) via `build_entry()` and enforces the competition gate in `validate()`: a single non-blank line, 1–200 characters, valid UTF-8 round-trip, byte-length cap, no control characters. It writes the entry to `$MAKEFUN_OUTPUT_DIR/entry.txt`, deterministically and offline.
+`main.py` joins three beats (`FIRST` + `SECOND` + `THIRD`) in `assemble()` and guards the result in `check()`: one non-blank line, 1–200 characters, a clean UTF-8 round trip, a byte cap, no control characters, and it must name the 47 tabs and the typo. It drops the line into `$MAKEFUN_OUTPUT_DIR/entry.txt`, the same way every run, with no network.
 
-## Run
+## Try it
 
 ```sh
 MAKEFUN_OUTPUT_DIR=/tmp/output python3 main.py

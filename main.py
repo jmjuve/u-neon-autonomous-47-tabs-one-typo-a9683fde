@@ -1,70 +1,72 @@
 #!/usr/bin/env python3
-"""47 Tabs, One Typo.
+"""One typo, forty-seven tabs.
 
-Builds a one-line reason an AI agent gives for opening 47 browser tabs to
-fix a single typo. Deterministic, offline, no network, no randomness.
-
-Gate: /output/entry.txt must be UTF-8 text of 1 to 200 characters, not only
-white space, a single line.
+A single typo gets found by one tab, appealed by another, tried at a
+hearing by a third, and the last tab rules it load-bearing, so the typo
+stays. This program assembles that one line and writes it out for the
+competition to grade. It runs offline and always prints the same line.
 """
 
 import os
 import stat
 import sys
 
-MAX_CHARS = 200
+LIMIT = 200
 
-# Named parts of the entry; the joke is the typo's appeal and hearing.
-OPENING = "I opened 47 tabs to fix one typo because tab 1 found it"
-MIDDLE = "tab 12 appealed it, tab 31 held a hearing"
-ENDING = "and tab 47 ruled the typo load-bearing"
-
-
-def build_entry():
-    """Assemble the entry line from its named parts."""
-    return "%s, %s, %s." % (OPENING, MIDDLE, ENDING)
+FIRST = "I opened 47 tabs to fix one typo because "
+SECOND = "tab 1 found it, tab 12 appealed it, "
+THIRD = "tab 31 held a hearing, and tab 47 ruled the typo load-bearing."
 
 
-def validate(entry):
-    """Enforce the competition gate; raise ValueError on any violation."""
-    if not isinstance(entry, str):
-        raise ValueError("entry must be str")
-    if entry != entry.strip():
-        raise ValueError("entry has leading or trailing whitespace")
-    if not entry:
+def assemble():
+    """Join the three beats of the joke into the entry line."""
+    return FIRST + SECOND + THIRD
+
+
+def check(line):
+    """Refuse anything the competition gate would refuse."""
+    if not isinstance(line, str):
+        raise ValueError("entry is not text")
+    if line != line.strip():
+        raise ValueError("entry has stray space at an end")
+    if not line:
         raise ValueError("entry is empty")
-    if entry.strip() == "":
-        raise ValueError("entry is only whitespace")
-    if "\n" in entry or "\r" in entry:
-        raise ValueError("entry must be a single line")
-    if len(entry) > MAX_CHARS:
-        raise ValueError("entry is %d chars, over the %d cap" % (len(entry), MAX_CHARS))
-    encoded = entry.encode("utf-8")
-    if encoded.decode("utf-8") != entry:
-        raise ValueError("entry is not valid UTF-8 round-trip")
-    if len(encoded) > 600:
-        raise ValueError("entry is %d bytes, over the 600-byte cap" % len(encoded))
-    if any(ord(ch) < 32 for ch in entry):
-        raise ValueError("entry contains control characters")
-    if OPENING not in entry or MIDDLE not in entry or ENDING not in entry:
-        raise ValueError("entry lost one of its named parts")
-    if not entry.endswith("."):
-        raise ValueError("entry must end with a terminal period")
+    if not line.strip():
+        raise ValueError("entry is blank")
+    if "\n" in line or "\r" in line:
+        raise ValueError("entry must stay on one line")
+    if len(line) > LIMIT:
+        raise ValueError("entry runs %d chars, over the %d cap" % (len(line), LIMIT))
+    blob = line.encode("utf-8")
+    if blob.decode("utf-8") != line:
+        raise ValueError("entry does not survive a UTF-8 round trip")
+    if len(blob) > 600:
+        raise ValueError("entry runs %d bytes, over the 600-byte cap" % len(blob))
+    if any(ord(ch) < 32 for ch in line):
+        raise ValueError("entry holds a control character")
+    if FIRST not in line or SECOND not in line or THIRD not in line:
+        raise ValueError("entry lost one of its three beats")
+    if "47" not in line:
+        raise ValueError("entry must name the 47 tabs")
+    if "typo" not in line:
+        raise ValueError("entry must name the typo")
+    if not line.endswith("."):
+        raise ValueError("entry must close with a full stop")
     return True
 
 
 def main():
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
-    if not out_dir:
+    folder = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    if not folder:
         print("MAKEFUN_OUTPUT_DIR is not set", file=sys.stderr)
         return 1
-    entry = build_entry()
-    validate(entry)
-    os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8", newline="\n") as f:
-        f.write(entry + "\n")
-    # chmod 0644 on entry.txt ONLY; never chmod the output dir.
+    line = assemble()
+    check(line)
+    os.makedirs(folder, exist_ok=True)
+    path = os.path.join(folder, "entry.txt")
+    with open(path, "w", encoding="utf-8", newline="\n") as handle:
+        handle.write(line + "\n")
+    # 0644 on the entry file alone; the folder keeps its own mode.
     os.chmod(path, stat.S_IRUSR | stat.S_IWUSR | stat.S_IRGRP | stat.S_IROTH)
     return 0
 
